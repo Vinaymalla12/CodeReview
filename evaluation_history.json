@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "timestamp": "2025-10-16T14:16:07.593466",
+    "student_name": "poojitha",
+    "standard_name": "Factorial Solution",
+    "marks": 7.01,
+    "similarity": 0.6061,
+    "total_marks": 10
+  },
+  {
+    "id": 2,
+    "timestamp": "2025-10-16T14:17:00.817661",
+    "student_name": "Quick Test",
+    "standard_name": "Factorial Function",
+    "marks": 7.01,
+    "similarity": 0.6061,
+    "total_marks": 10
+  },
+  {
+    "id": 3,
+    "timestamp": "2025-10-16T14:17:47.211499",
+    "student_name": "vinay",
+    "standard_name": "Calculate Average",
+    "marks": 7.43,
+    "similarity": 0.6178,
+    "total_marks": 10
+  },
+  {
+    "id": 4,
+    "timestamp": "2025-10-16T14:31:35.395344",
+    "student_name": "vinay",
+    "standard_name": "Factorial Solution",
+    "marks": 10.0,
+    "similarity": 1.0,
+    "total_marks": 10
+  },
+  {
+    "id": 5,
+    "timestamp": "2025-10-16T14:32:26.359042",
+    "student_name": "vinay",
+    "standard_name": "Factorial Solution",
+    "marks": 10.0,
+    "similarity": 1.0,
+    "total_marks": 10
+  },
+  {
+    "id": 6,
+    "timestamp": "2025-10-16T14:39:44.040457",
+    "student_name": "vinay",
+    "standard_name": "fibanocci series",
+    "marks": 87.64,
+    "similarity": 0.5353,
+    "total_marks": 100
+  }
+]

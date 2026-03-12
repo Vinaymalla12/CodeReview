@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluate Code{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-play me-2"></i>Evaluate Student Code</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="evaluationForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="standard_name" class="form-label">Select Standard Code</label>
+                                <select class="form-select" id="standard_name" name="standard_name" required>
+                                    <option value="">Choose a standard code...</option>
+                                    {% for standard in standards %}
+                                    <option value="{{ standard }}">{{ standard }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="student_name" class="form-label">Student Name (Optional)</label>
+                                <input type="text" class="form-control" id="student_name" name="student_name" 
+                                       placeholder="Enter student name">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="total_marks" class="form-label">Total Marks</label>
+                        <input type="number" class="form-control" id="total_marks" name="total_marks" value="10" min="1" max="100">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="student_code" class="form-label">Student Code</label>
+                        <textarea class="form-control" id="student_code" name="student_code" rows="12" required 
+                                  placeholder="Paste student code here..."></textarea>
+                    </div>
+
+                    <!-- Input Methods -->
+                    <div class="mb-3">
+                        <label class="form-label">Alternative Input Methods:</label>
+                        <div class="btn-group w-100" role="group">
+                            <button type="button" class="btn btn-outline-primary" id="uploadPdfBtn">
+                                <i class="fas fa-file-pdf me-2"></i>Upload PDF
+                            </button>
+                            <button type="button" class="btn btn-outline-success" id="speechInputBtn">
+                                <i class="fas fa-microphone me-2"></i>Speech Input
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="pdfUploadSection" class="mb-3" style="display: none;">
+                        <div class="card">
+                            <div class="card-body">
+                                <input type="file" id="pdfFile" accept=".pdf" class="form-control">
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-primary btn-sm" id="extractPdfBtn">
+                                        <i class="fas fa-extract me-2"></i>Extract Code from PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="speechSection" class="mb-3" style="display: none;">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <button type="button" class="btn btn-success" id="startSpeechBtn">
+                                    <i class="fas fa-microphone me-2"></i>Start Recording
+                                </button>
+                                <div id="speechStatus" class="mt-2 text-muted"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-play me-2"></i>Evaluate Code
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // PDF Upload Toggle
+    document.getElementById('uploadPdfBtn').addEventListener('click', function() {
+        const pdfSection = document.getElementById('pdfUploadSection');
+        const speechSection = document.getElementById('speechSection');
+        pdfSection.style.display = pdfSection.style.display === 'none' ? 'block' : 'none';
+        speechSection.style.display = 'none';
+    });
+
+    // Speech Input Toggle
+    document.getElementById('speechInputBtn').addEventListener('click', function() {
+        const speechSection = document.getElementById('speechSection');
+        const pdfSection = document.getElementById('pdfUploadSection');
+        speechSection.style.display = speechSection.style.display === 'none' ? 'block' : 'none';
+        pdfSection.style.display = 'none';
+    });
+
+    // Extract PDF
+    document.getElementById('extractPdfBtn').addEventListener('click', function() {
+        const fileInput = document.getElementById('pdfFile');
+        if (!fileInput.files[0]) {
+            alert('Please select a PDF file first.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('pdf_file', fileInput.files[0]);
+
+        fetch('/evaluate_pdf', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error: ' + data.error);
+            } else {
+                document.getElementById('student_code').value = data.code;
+                document.getElementById('pdfUploadSection').style.display = 'none';
+            }
+        })
+        .catch(error => {
+            alert('Error uploading file: ' + error);
+        });
+    });
+
+    // Speech Recognition
+    document.getElementById('startSpeechBtn').addEventListener('click', function() {
+        const status = document.getElementById('speechStatus');
+        status.innerHTML = '<i class="fas fa-circle-notch fa-spin me-2"></i>Listening... Speak now!';
+
+        fetch('/evaluate_speech', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                status.innerHTML = '<span class="text-danger">Error: ' + data.error + '</span>';
+            } else {
+                document.getElementById('student_code').value = data.code;
+                status.innerHTML = '<span class="text-success">Speech recognized successfully!</span>';
+                setTimeout(() => {
+                    document.getElementById('speechSection').style.display = 'none';
+                }, 2000);
+            }
+        })
+        .catch(error => {
+            status.innerHTML = '<span class="text-danger">Error: ' + error + '</span>';
+        });
+    });
+});
+</script>
+{% endblock %}

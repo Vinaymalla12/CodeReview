@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Code Evaluation System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4 mb-4">Automated Code Evaluation System</h1>
+        <p class="lead mb-5">Evaluate student code against standard solutions using advanced AI-powered analysis</p>
+        
+        <div class="row mb-5">
+            <div class="col-md-4">
+                <div class="card text-white bg-primary mb-4">
+                    <div class="card-body">
+                        <i class="fas fa-file-code fa-3x mb-3"></i>
+                        <h3>{{ stats.total_standards }}</h3>
+                        <p class="card-text">Standard Codes</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-success mb-4">
+                    <div class="card-body">
+                        <i class="fas fa-chart-bar fa-3x mb-3"></i>
+                        <h3>{{ stats.total_evaluations }}</h3>
+                        <p class="card-text">Evaluations</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-warning mb-4">
+                    <div class="card-body">
+                        <i class="fas fa-rocket fa-3x mb-3"></i>
+                        <h3>AI-Powered</h3>
+                        <p class="card-text">Analysis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <a href="{{ url_for('add_standard') }}" class="btn btn-primary btn-lg w-100">
+                    <i class="fas fa-plus me-2"></i>Add Standard Code
+                </a>
+            </div>
+            <div class="col-md-6 mb-3">
+                <a href="{{ url_for('evaluate') }}" class="btn btn-success btn-lg w-100">
+                    <i class="fas fa-play me-2"></i>Evaluate Code
+                </a>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-4 mb-3">
+                <a href="{{ url_for('standards') }}" class="btn btn-outline-primary w-100">
+                    <i class="fas fa-list me-2"></i>View Standards
+                </a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <a href="{{ url_for('history') }}" class="btn btn-outline-info w-100">
+                    <i class="fas fa-history me-2"></i>View History
+                </a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <a href="{{ url_for('quick_test') }}" class="btn btn-outline-warning w-100">
+                    <i class="fas fa-bolt me-2"></i>Quick Test
+                </a>
+            </div>
+        </div>
+
+        {% if stats.recent_evaluations %}
+        <div class="row mt-5">
+            <div class="col-lg-8 mx-auto">
+                <h3>Recent Evaluations</h3>
+                <div class="list-group">
+                    {% for eval in stats.recent_evaluations %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ eval.student_name }}</h6>
+                            <small>{{ eval.timestamp[:16] }}</small>
+                        </div>
+                        <p class="mb-1">Marks: {{ eval.marks }}/{{ eval.total_marks }}</p>
+                        <small>Similarity: {{ (eval.similarity * 100)|round(1) }}%</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
